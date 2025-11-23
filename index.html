@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spectrum English - Online Courses & Study Materials</title>
+    <!-- Tailwind CSS is loaded for rapid, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* 1. Global Styles & Variables */
+        :root {
+            --primary-color: #007bff; /* Spectrum Blue */
+            --accent-color: #25d366; /* WhatsApp Green */
+            --dark-bg: #1f2937; /* Tailwind Gray-800 for dark backgrounds */
+            --card-bg: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+            color: #1f2937;
+        }
+
+        /* 2. Custom Button & Link Styles (Mixing with Tailwind) */
+        .btn-primary {
+            background-color: var(--primary-color);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-primary:hover {
+            background-color: #0069d9;
+            transform: translateY(-1px);
+        }
+        .btn-whatsapp {
+            background-color: var(--accent-color);
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-whatsapp:hover {
+            background-color: #1faa54;
+            transform: translateY(-1px);
+        }
+
+        /* 3. Navigation & Page Management */
+        .nav-link.active {
+            font-weight: 700;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+        }
+        .page-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .page-content.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* 4. Filtering/Category Tabs */
+        .category-filter {
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        .category-filter:hover {
+            color: var(--primary-color);
+        }
+        .category-filter.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* 5. Card Animation for Intersection Observer */
+        .item-card, .animate-fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .item-card.visible, .animate-fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 6. Hero Specific Styles */
+        .hero-bg {
+            background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 100%); /* Light blue to white gradient */
+        }
+        .shadow-3xl {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 7. NEW: Course Image Styling */
+        .course-card-img {
+            height: 150px; /* Fixed height for consistency */
+            width: 100%;
+            object-fit: cover;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        /* 8. Study Material Image Styling */
+        .study-material-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        /* 9. Button Styles for Study Materials */
+        .btn-download {
+            background-color: #007bff;
+            transition: background-color 0.3s;
+        }
+        .btn-download:hover {
+            background-color: #0056b3;
+        }
+        .btn-share {
+            background-color: #6c757d;
+            transition: background-color 0.3s;
+        }
+        .btn-share:hover {
+            background-color: #545b62;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo/Brand Name -->
+            <div class="text-2xl font-extrabold text-gray-800 flex items-center">
+                <i class="fas fa-book-open text-blue-600 mr-2"></i>
+                <span class="text-blue-600">Spectrum</span> English
+            </div>
+
+            <!-- Navigation Links (Hidden on small screens) -->
+            <nav class="hidden md:flex space-x-8">
+                <a href="#home" class="nav-link text-gray-600 hover:text-blue-600 pb-1" data-page="home">Home</a>
+                <a href="#courses" class="nav-link text-gray-600 hover:text-blue-600 pb-1" data-page="courses">Courses</a>
+                <a href="#ebooks" class="nav-link text-gray-600 hover:text-blue-600 pb-1" data-page="ebooks">Study Materials</a>
+                <a href="#contact" class="nav-link text-gray-600 hover:text-blue-600 pb-1" data-page="contact">Contact</a>
+            </nav>
+            
+            <!-- WhatsApp Button (Visible on all screens) -->
+            <a href="https://wa.me/923013858453?text=Assalamualikum.%20I%20am%20interested%20in%20your%20English%20Course." target="_blank" class="hidden md:block btn-whatsapp text-white px-4 py-2 rounded-full font-semibold shadow-md">
+                <i class="fab fa-whatsapp mr-2"></i> Enroll Now
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-blue-600 text-xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Drawer (Hidden by default) -->
+    <div id="mobile-menu" class="fixed inset-0 bg-white z-40 transition-transform duration-300 transform -translate-x-full md:hidden shadow-xl">
+        <div class="p-6">
+            <div class="flex justify-end mb-6">
+                <button id="close-menu-btn" class="text-gray-600 hover:text-blue-600 text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="flex flex-col space-y-4">
+                <a href="#home" class="mobile-nav-link text-gray-800 hover:text-blue-600 text-lg py-2 border-b" data-page="home">Home</a>
+                <a href="#courses" class="mobile-nav-link text-gray-800 hover:text-blue-600 text-lg py-2 border-b" data-page="courses">Courses</a>
+                <a href="#ebooks" class="mobile-nav-link text-gray-800 hover:text-blue-600 text-lg py-2 border-b" data-page="ebooks">Study Materials</a>
+                <a href="#contact" class="mobile-nav-link text-gray-800 hover:text-blue-600 text-lg py-2 border-b" data-page="contact">Contact</a>
+                <a href="https://wa.me/923013858453?text=Assalamualikum.%20I%20am%20interested%20in%20your%20English%20Course." target="_blank" class="btn-whatsapp text-white text-center px-4 py-3 mt-4 rounded-lg font-semibold shadow-lg">
+                    <i class="fab fa-whatsapp mr-2"></i> Enroll Now
+                </a>
+            </nav>
+        </div>
+    </div>
+
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Home Page Content -->
+        <section id="home-page" class="page-content active" data-page="home">
+            <!-- Enhanced Hero Section with Gradient -->
+            <div class="text-center py-20 bg-white rounded-3xl shadow-3xl hero-bg animate-fade-in border border-blue-100" data-delay="100">
+                <span class="inline-block text-sm font-semibold text-blue-700 bg-blue-100 px-4 py-1 rounded-full mb-4 uppercase tracking-wider">
+                    Learn from the Best in Pakistan
+                </span>
+                <h1 class="text-5xl sm:text-7xl font-extrabold text-gray-900 mb-6 leading-snug">
+                    Master English Fluency <br> The <span class="text-blue-700">Spectrum Way</span>
+                </h1>
+                <p class="text-xl sm:text-2xl text-gray-700 mb-10 max-w-3xl mx-auto font-light">
+                    Complete online learning platform for Spoken English, Grammar, and IELTS Preparation, right from Pakistan.
+                </p>
+                <!-- FIX: Added 'nav-link' class so the JavaScript handles the click event -->
+                <a href="#courses" class="nav-link text-white text-lg px-10 py-5 rounded-full font-bold shadow-2xl hover:shadow-3xl inline-block transition duration-300 transform hover:scale-105" 
+                   style="background-image: linear-gradient(90deg, #007bff, #0056b3);" data-page="courses">
+                    Explore All Courses <i class="fas fa-arrow-right ml-3"></i>
+                </a>
+            </div>
+
+            <!-- New: Key Stats/Trust Bar -->
+            <div class="grid grid-cols-3 gap-6 mt-12 mb-8 bg-white p-6 rounded-xl shadow-lg animate-fade-in" data-delay="200">
+                <div class="text-center">
+                    <p class="text-3xl font-bold text-blue-600">5K+</p>
+                    <p class="text-sm text-gray-500">Satisfied Students</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-3xl font-bold text-blue-600">98%</p>
+                    <p class="text-sm text-gray-500">Success Rate (IELTS)</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-3xl font-bold text-blue-600">30+</p>
+                    <p class="text-sm text-gray-500">Total Courses</p>
+                </div>
+            </div>
+
+            <!-- Features Grid (Updated delays) -->
+            <div class="grid md:grid-cols-3 gap-8 mt-12">
+                <div class="bg-white p-6 rounded-xl shadow-lg item-card" data-delay="400">
+                    <i class="fas fa-microphone text-4xl text-blue-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Fluency Focused</h3>
+                    <p class="text-gray-600">Practice speaking daily with interactive sessions and native-like pronunciation training.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg item-card" data-delay="600">
+                    <i class="fas fa-laptop-code text-4xl text-blue-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Anytime, Anywhere</h3>
+                    <p class="text-gray-600">Access video lectures and notes 24/7 on your mobile or desktop.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg item-card" data-delay="800">
+                    <i class="fas fa-wallet text-4xl text-blue-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Affordable Pricing</h3>
+                    <p class="text-gray-600">High-quality education at prices tailored for the local Pakistani market.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Courses Page Content -->
+        <section id="courses-page" class="page-content" data-page="courses">
+            <h2 class="text-4xl font-bold text-gray-800 mb-8 animate-fade-in">Our Premium Courses</h2>
+            
+            <!-- Category Filters - UPDATED CATEGORIES -->
+            <div id="course-categories-list" class="flex space-x-6 border-b border-gray-200 mb-6 overflow-x-auto">
+                <div class="category-filter active py-3 px-2" data-filter="all-courses">All Courses</div>
+                <div class="category-filter py-3 px-2" data-filter="paid">Paid</div>
+                <div class="category-filter py-3 px-2" data-filter="free">Free</div>
+                <div class="category-filter py-3 px-2" data-filter="grammar">English Grammar</div>
+                <div class="category-filter py-3 px-2" data-filter="jobs">Jobs Preparing</div>
+                <div class="category-filter py-3 px-2" data-filter="paid-groups">Paid WhatsApp Groups</div>
+                <div class="category-filter py-3 px-2" data-filter="free-groups">Free WhatsApp Groups</div>
+            </div>
+
+            <!-- Course Grid -->
+            <div id="course-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <!-- Course 1: Improve Your English Vocabulary -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="paid grammar" data-delay="100">
+                    <img src="D:\Spectrum English 1\Pink and Yellow Playful Learn English YouTube Thumbnail.png" alt="Improve Your English Vocabulary Course" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">BESTSELLER</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Improve Your English Vocabulary & Speaking Skills</h3>
+                        <p class="text-sm text-gray-500 mb-4">Complete vocabulary building and speaking practice course.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Vocabulary improvement</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Speaking & Listening practice</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Pronunciation & Idioms</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Grammar + vocabulary</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Feedback & correction</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-red-600">PKR 1,500</span>
+                            <a href="https://wa.me/923013858453?text=Interested%20in%20Improve%20Your%20English%20Vocabulary%20Course." target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 2: Daily English & Current Affairs -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="paid paid-groups" data-delay="200">
+                    <img src= "D:\Spectrum English 1\Green and White Tutorials YouTube Thumbnail.png"alt="Daily English & Current Affairs Course" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">DAILY UPDATES</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Daily English & Current Affairs Package</h3>
+                        <p class="text-sm text-gray-500 mb-4">Daily content from Dawn Newspaper and current affairs.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Dawn Newspaper Vocabulary</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Daily Current Affairs</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> JWT & NOA Magazine Notes</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Dawn Editorial & Opinion</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> CSS/PMS Materials</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-red-600">PKR 1,500</span>
+                            <a href="https://wa.me/923013858453?text=Interested%20in%20Daily%20English%20%26%20Current%20Affairs%20Course." target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 3: All Jobs Preparation -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="paid jobs paid-groups" data-delay="300">
+                    <img src="D:\Spectrum English 1\aj2.png"alt="All Jobs Preparation Course" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-red-100 text-red-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">COMPREHENSIVE</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">All Jobs Preparation Course</h3>
+                        <p class="text-sm text-gray-500 mb-4">Complete preparation for all government and private job tests.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Daily Current Affairs & Notes</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Job & Test Updates</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> PakMCQs & ExamVeda Notes</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Mock Tests & Past Papers</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Daily GK/Science/Islamic Studies</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-red-600">PKR 1,500</span>
+                            <a href="https://wa.me/923013858453?text=Interested%20in%20All%20Jobs%20Preparation%20Course." target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 4: CSS Preparation -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="paid jobs paid-groups" data-delay="400">
+                    <img src="D:\Spectrum English 1\css1.png" alt="CSS Preparation Course" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-purple-100 text-purple-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">PROFESSIONAL</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">CSS Preparation Course</h3>
+                        <p class="text-sm text-gray-500 mb-4">Complete CSS exam preparation with comprehensive study materials.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> English, Urdu, GK</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Current Affairs</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Pakistan Affairs</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> IR & Global Politics</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Optional Subjects</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-red-600">PKR 1,500</span>
+                            <a href="https://wa.me/923013858453?text=Interested%20in%20CSS%20Preparation%20Course." target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 5: English Grammar -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="paid grammar" data-delay="500">
+                    <img src="D:\Spectrum English 1\g1.png"alt="English Grammar Course" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-yellow-100 text-yellow-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">FOUNDATION</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Complete English Grammar Course</h3>
+                        <p class="text-sm text-gray-500 mb-4">Master all aspects of English grammar from basic to advanced.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Parts of Speech & Tenses</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Active/Passive & Modals</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Conditionals & Clauses</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Direct/Indirect Speech</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Subject-Verb Agreement</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-red-600">PKR 1,500</span>
+                            <a href="https://wa.me/923013858453?text=Interested%20in%20English%20Grammar%20Course." target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course 6: Spoken English -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="paid paid-groups" data-delay="600">
+                    <img src="D:\Spectrum English 1\s1.png"alt="Spoken English Course" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-cyan-100 text-cyan-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">PRACTICAL</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Complete Spoken English Course</h3>
+                        <p class="text-sm text-gray-500 mb-4">Daily speaking practice and vocabulary building for fluency.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Dawn & CSS Vocabulary</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Basic + Advanced Vocabulary</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Grammar & Pronunciation</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Daily Conversation Practice</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Listening & Speaking Practice</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-red-600">PKR 1,500</span>
+                            <a href="https://wa.me/923013858453?text=Interested%20in%20Spoken%20English%20Course." target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Buy Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FREE COURSES - Added PDF Materials as Free Courses -->
+                
+                <!-- Free Course 1: 80+ English Vocabulary -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="free" data-delay="700">
+                    <img src="D:\Spectrum English 1\Forest Green and Brown Schoology Course Card.png" alt="80+ English Vocabulary" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">FREE</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">80+ English Vocabulary</h3>
+                        <p class="text-sm text-gray-500 mb-4">Free vocabulary building guide with essential words and phrases.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> 80+ Essential Vocabulary Words</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Usage Examples</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Pronunciation Guide</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Practice Exercises</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-green-600">FREE</span>
+                            <a href="https://drive.google.com/file/d/1loPIWopkgxkXmaWydqWk-aHx0i_nMoJC/view?usp=drive_link" target="_blank" class="btn-download text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Free Course 2: 999+ English Verbs -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="free" data-delay="800">
+                    <img src="D:\Spectrum English 1\Navy and White Colorful Playful English Schoology Course Card.png" alt="999+ English Verbs" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">FREE</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">999+ English Verbs</h3>
+                        <p class="text-sm text-gray-500 mb-4">Comprehensive list of English verbs with tenses and usage.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> 999+ Essential Verbs</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> All Tenses Covered</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Regular & Irregular Verbs</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Usage Examples</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-green-600">FREE</span>
+                            <a href="https://drive.google.com/file/d/1aWMiXyrW9tYROACf-rXlhrvitbRWRIH0/view?usp=drive_link" target="_blank" class="btn-download text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Download
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Free Course 3: Free WhatsApp Groups -->
+                <div class="item-card bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl" data-category="free free-groups" data-delay="900">
+                    <img src="https://placehold.co/600x150/25d366/ffffff?text=FREE+WHATSAPP" alt="Free WhatsApp Groups" class="course-card-img">
+                    <div class="p-6">
+                        <span class="inline-block bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full mb-3">FREE GROUP</span>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Free WhatsApp Learning Groups</h3>
+                        <p class="text-sm text-gray-500 mb-4">Join our free WhatsApp channel for daily English learning content.</p>
+                        <ul class="text-sm text-gray-600 space-y-2 mb-4">
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Daily Vocabulary</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Grammar Tips</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Speaking Practice</li>
+                            <li><i class="fas fa-check-circle text-green-500 mr-2"></i> Current Affairs Updates</li>
+                        </ul>
+                        <div class="flex justify-between items-center mt-4">
+                            <span class="text-2xl font-extrabold text-green-600">FREE</span>
+                            <a href="https://whatsapp.com/channel/0029VaM7wls7dmeYl8byGX47" target="_blank" class="btn-whatsapp text-white px-4 py-2 text-sm rounded-lg font-semibold">
+                                Join Group
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Study Materials Page Content - UPDATED: Only PDF Materials -->
+        <section id="ebooks-page" class="page-content" data-page="ebooks">
+            <h2 class="text-4xl font-bold text-gray-800 mb-8 animate-fade-in">Study Materials</h2>
+            
+            <!-- PDF Materials Grid -->
+            <div id="ebook-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                
+                <!-- PDF Materials - All the PDF files -->
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="100">
+                    <img src="https://placehold.co/400x300/007bff/ffffff?text=80%2B+Vocabulary" alt="80+ English Vocabulary" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">80+ English Vocabulary</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1loPIWopkgxkXmaWydqWk-aHx0i_nMoJC/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="150">
+                    <img src="https://placehold.co/400x300/25d366/000000?text=999%2B+Verbs" alt="999+ English Verbs" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">999+ English Verbs</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1aWMiXyrW9tYROACf-rXlhrvitbRWRIH0/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="200">
+                    <img src="https://placehold.co/400x300/ef4444/ffffff?text=4000%2B+GK+MCQs" alt="4000+ GK MCQs" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">4000+ GK MCQs</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1qe7Hcv40g1TUjJ7zRf2w3-Vc5tWUTuQ9/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="250">
+                    <img src="https://placehold.co/400x300/f59e0b/000000?text=Dawn+News+10+Oct" alt="Daily Dawn News 10 October 2025" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn News 10 Oct 2025</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1gvKuY49LtBYgWdK4YA8Y0YnefgLdzGao/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="300">
+                    <img src="https://placehold.co/400x300/8b5cf6/ffffff?text=Dawn+News+12+Oct" alt="Daily Dawn News 12 October 2025" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn News 12 Oct 2025</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1TqQ4sICozedsfaizUWLqLC0KqHrN8RHA/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="350">
+                    <img src="https://placehold.co/400x300/dc2626/ffffff?text=Dawn+News+14+Oct" alt="Daily Dawn News 14 October 2025" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn News 14 Oct 2025</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1a1UJR8a8-u3y_vexL7tHa8s2Ezk4CMiO/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="400">
+                    <img src="https://placehold.co/400x300/059669/ffffff?text=Dawn+Editorial+1" alt="Dawn Editorial 1" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Editorial 1</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1lJcEqPyaCx0kCxP3EuRoNGr7gD-h3MEn/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="450">
+                    <img src="https://placehold.co/400x300/7c3aed/ffffff?text=Dawn+Editorial+4" alt="Dawn Editorial 4" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Editorial 4</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1fdjXfytwWcdiAQHVPdVuPVigIN4HcX6Y/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="500">
+                    <img src="https://placehold.co/400x300/ea580c/ffffff?text=Dawn+Editorial+10" alt="Dawn Editorial 10" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Editorial 10</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1_WuSVH_80U01SrB-ty3J-HRWshAZqdum/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="550">
+                    <img src="https://placehold.co/400x300/0d9488/ffffff?text=Dawn+Opinion+2" alt="Dawn Opinion 2" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Opinion 2</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1Kj-V-oiaMk0BbZ663yhsxEgsAXN_tkOX/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="600">
+                    <img src="https://placehold.co/400x300/007bff/ffffff?text=Dawn+Opinion+8" alt="Dawn Opinion 8" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Opinion 8</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1wxIgDnti-UKny2bLrhRxVdDJ3yZjXNlq/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="650">
+                    <img src="https://placehold.co/400x300/25d366/000000?text=Dawn+Opinion+11" alt="Dawn Opinion 11" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Opinion 11</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1lKGR83nrMYYciLIMZfYXObVcwT9iMHvK/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="700">
+                    <img src="https://placehold.co/400x300/ef4444/ffffff?text=Dawn+Opinion+5" alt="Dawn Opinion 5" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Opinion 5</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1bu-hSFsGgOzy06tb3fXEoDYBNE57JhpN/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="750">
+                    <img src="https://placehold.co/400x300/f59e0b/000000?text=Dawn+Summary+6" alt="Dawn Summary 6" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Summary 6</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1Z2HDM28W9CdoSv0PVBqcS4Yjzv2_jCJm/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="800">
+                    <img src="https://placehold.co/400x300/8b5cf6/ffffff?text=Dawn+Summary+12" alt="Dawn Summary 12" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Summary 12</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/12TuIcNxO01u5nplAfiye0iRGeE_NGXfK/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="850">
+                    <img src="https://placehold.co/400x300/dc2626/ffffff?text=Dawn+Vocab+11+Oct" alt="Dawn Vocab 11 October 2025" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Vocab 11 Oct 2025</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1dUWPTOVB2amtm6xo7Jh_Z-66uRD_XvFs/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="900">
+                    <img src="https://placehold.co/400x300/059669/ffffff?text=Dawn+Vocab+12+Oct" alt="Dawn Vocab 12 October 2025" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Vocab 12 Oct 2025</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/11O_8GqZRFgLVoX8k4FEcGudZCrPfdlDT/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="950">
+                    <img src="https://placehold.co/400x300/7c3aed/ffffff?text=Dawn+Vocabulary+3" alt="Dawn Vocabulary 3" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Dawn Vocabulary 3</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/13mqxBtJMgaO2pKaqxgKdrjjTymta3IEY/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="1000">
+                    <img src="https://placehold.co/400x300/ea580c/ffffff?text=General+Knowledge" alt="General Knowledge" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">General Knowledge</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1mDItIPxEsnDPx-RnX4hYsplEgTd2vl_r/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="1050">
+                    <img src="https://placehold.co/400x300/0d9488/ffffff?text=Science+MCQs" alt="General Science MCQs for ETEA" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Science MCQs for ETEA</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1IZjOCHEHeCLBhORq3yrC9qQGaABOHqYT/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="1100">
+                    <img src="https://placehold.co/400x300/007bff/ffffff?text=Islamiat+MCQs" alt="Islamiat MCQs" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Islamiat MCQs</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1V1_oCJqsta9u3ohUU64HoS0IFPD2t8Bj/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="1150">
+                    <img src="https://placehold.co/400x300/25d366/000000?text=Pak+Study+MCQs" alt="Pak Study 1000 MCQs" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Pak Study 1000 MCQs</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1S0nuW4dUGDkKlpZhgxwqHnPr-vo3-9sZ/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div class="item-card item-card-study bg-white rounded-xl shadow-lg overflow-hidden transition duration-300 hover:shadow-xl text-center" data-category="pdf" data-delay="1200">
+                    <img src="https://placehold.co/400x300/ef4444/ffffff?text=Synonyms+Antonyms" alt="Synonyms and Antonyms" class="study-material-img">
+                    <div class="p-4">
+                        <h3 class="text-md font-bold text-gray-800 mb-1">Synonyms & Antonyms</h3>
+                        <p class="text-sm font-semibold text-red-600 mb-3">PDF Document</p>
+                        <a href="https://drive.google.com/file/d/1S0nuW4dUGDkKlpZhgxwqHnPr-vo3-9sZ/view?usp=drive_link" target="_blank" class="btn-download text-white px-3 py-2 text-xs rounded font-semibold inline-block">
+                            <i class="fas fa-download mr-1"></i> Download PDF
+                        </a>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+
+        <!-- Contact Page Content -->
+        <section id="contact-page" class="page-content" data-page="contact">
+            <div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-2xl animate-fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Contact Us</h2>
+                <p class="text-gray-600 mb-6">For direct support, enrollment questions, or bulk course inquiries, please reach out through any of the channels below. We aim to respond within 24 hours.</p>
+                
+                <div class="space-y-4">
+                    <!-- WhatsApp Contact Card -->
+                    <a href="https://wa.me/923013858453?text=Assalamualikum.%20I%20have%20a%20question%20about%20your%20courses." target="_blank" class="flex items-center p-4 bg-green-50 rounded-lg border border-green-200 hover:bg-green-100 transition duration-200">
+                        <i class="fab fa-whatsapp text-4xl text-green-600 mr-4"></i>
+                        <div class="flex-grow">
+                            <p class="font-semibold text-gray-800">WhatsApp Support Line</p>
+                            <p class="text-lg font-bold text-green-700">0301-3858453</p>
+                        </div>
+                        <i class="fas fa-arrow-right ml-auto text-green-600"></i>
+                    </a>
+
+                    <!-- Email Contact Card (New) -->
+                    <a href="mailto:soazali123@gmail.com" class="flex items-center p-4 bg-blue-50 rounded-lg border border-blue-200 hover:bg-blue-100 transition duration-200">
+                        <i class="fas fa-envelope text-4xl text-blue-600 mr-4"></i>
+                        <div class="flex-grow">
+                            <p class="font-semibold text-gray-800">Email Support</p>
+                            <p class="text-lg font-bold text-blue-700">soazali123@gmail.com</p>
+                        </div>
+                        <i class="fas fa-arrow-right ml-auto text-blue-600"></i>
+                    </a>
+                </div>
+                
+                <!-- Social Media Section (New) -->
+                <div class="mt-10 pt-6 border-t border-gray-200 text-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Follow Us on Social Media</h3>
+                    <div class="flex justify-center space-x-6">
+                        <!-- Facebook -->
+                        <a href="https://www.facebook.com/share/17hWMytBzP/" target="_blank" class="text-4xl text-gray-600 hover:text-blue-600 transition duration-200" aria-label="Follow us on Facebook">
+                            <i class="fab fa-facebook-square"></i>
+                        </a>
+                        <!-- Instagram -->
+                        <a href="https://www.tiktok.com/@dawnvocabulary.com?_r=1&_t=ZS-91Y1C1Vw8Un" target="_blank" class="text-4xl text-gray-600 hover:text-pink-600 transition duration-200" aria-label="Follow us on Instagram">
+                            <i class="fab fa-instagram-square"></i>
+                        </a>
+                        <!-- YouTube -->
+                        <a href="https://youtube.com/@spectrumenglish1901?si=ZxiVjS1cVRxbf_hm" target="_blank" class="text-4xl text-gray-600 hover:text-red-600 transition duration-200" aria-label="Subscribe to our YouTube Channel">
+                            <i class="fab fa-youtube-square"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p class="text-sm">&copy; 2024 Spectrum English. All Rights Reserved.</p>
+            <p class="text-xs text-gray-400 mt-1">Designed by Web Developer | <span class="text-blue-400">Zaheer Creations</span></p>
+        </div>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const closeMenuBtn = document.getElementById('close-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            // --- 4. Intersection Observer for Smooth Fade-In Animations (Moved up) ---
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1 
+            };
+
+            // 'observer' ko yahan define kiya gaya hai taaki 'showPage' function isse access kar sake.
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    const parentPage = entry.target.closest('.page-content');
+                    if (entry.isIntersecting && parentPage && parentPage.classList.contains('active')) {
+                        const delay = parseInt(entry.target.getAttribute('data-delay')) || 0;
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, delay);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // --- 1. Page Navigation Logic ---
+            const showPage = (pageId) => {
+                // Deactivate all pages
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.remove('active');
+                });
+                // Activate target page
+                const targetPage = document.getElementById(`${pageId}-page`);
+                if (targetPage) {
+                    targetPage.classList.add('active');
+                    window.scrollTo(0, 0); // Scroll to top when page changes
+
+                    // Reset all animations on content change for re-triggering observer
+                    targetPage.querySelectorAll('.item-card, .animate-fade-in').forEach(el => {
+                        el.classList.remove('visible');
+                        // Ab 'observer' define ho chuka hai aur use kiya ja sakta hai.
+                        observer.observe(el); 
+                    });
+                }
+                
+                // Update active class in desktop nav
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    if (link.getAttribute('data-page') === pageId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+
+                // Update hash in URL
+                history.pushState(null, '', `#${pageId}`);
+            };
+
+            // Event Listeners for Nav Links
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = link.getAttribute('data-page');
+                    showPage(pageId);
+                    // Close mobile menu if open
+                    if (mobileMenu.classList.contains('translate-x-0')) {
+                        mobileMenu.classList.remove('translate-x-0');
+                        mobileMenu.classList.add('-translate-x-full');
+                    }
+                });
+            });
+
+            // Handle initial load based on URL hash
+            const initialHash = window.location.hash.substring(1) || 'home';
+            if (document.getElementById(`${initialHash}-page`)) {
+                showPage(initialHash);
+            } else {
+                showPage('home'); // Default to home
+            }
+
+
+            // --- 2. Mobile Menu Toggle ---
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('-translate-x-full');
+                mobileMenu.classList.add('translate-x-0');
+            });
+
+            closeMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('translate-x-0');
+                mobileMenu.classList.add('-translate-x-full');
+            });
+            
+            // --- 3. Filtering Logic for Courses & Study Materials ---
+            const setupFilter = (filterListId, contentGridId, itemClass) => {
+                document.getElementById(filterListId).addEventListener('click', (e) => {
+                    const filterButton = e.target.closest('.category-filter');
+                    if (!filterButton) return;
+
+                    // Update active tab style
+                    document.querySelectorAll(`#${filterListId} .category-filter`).forEach(btn => btn.classList.remove('active'));
+                    filterButton.classList.add('active');
+
+                    const filter = filterButton.getAttribute('data-filter');
+                    
+                    // Filter logic
+                    document.querySelectorAll(`#${contentGridId} .${itemClass}`).forEach(card => {
+                        const categories = card.getAttribute('data-category').split(' ');
+                        card.style.display = 'none'; // Hide by default
+                        card.classList.remove('visible'); // Remove visible class for re-animation
+
+                        if (filter === 'all-courses' || filter === 'all-study' || categories.includes(filter)) {
+                            card.style.display = 'block'; // Show if it matches filter or 'all'
+                            // Ab 'observer' define ho chuka hai aur use kiya ja sakta hai.
+                            observer.observe(card); // Re-observe for fade-in
+                        }
+                    });
+                });
+            };
+
+            setupFilter('course-categories-list', 'course-grid', 'item-card');
+            
+            // Initial items ko observe karein jab DOM load ho jaaye
+            document.querySelectorAll('.item-card').forEach(card => observer.observe(card));
+            document.querySelectorAll('.animate-fade-in').forEach(el => observer.observe(el));
+            
+            // Initial Filtering/Loading (Ensure the home page items are visible on load)
+            const initialFilter = document.querySelector('#course-categories-list .category-filter.active');
+            if(initialFilter) {
+                initialFilter.click();
+            }
+
+        });
+
+        // Image Download Function
+        function downloadImage(filename) {
+            // Create a temporary link element
+            const link = document.createElement('a');
+            link.href = `images/${filename}`; // Adjust path as needed
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Show success message
+            alert(`Downloading ${filename}`);
+        }
+
+        // Image Share Function
+        function shareImage(filename) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Spectrum English Study Material',
+                    text: 'Check out this study material from Spectrum English',
+                    url: window.location.href,
+                })
+                .then(() => console.log('Successful share'))
+                .catch((error) => console.log('Error sharing:', error));
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                const shareUrl = `https://wa.me/?text=Check out this study material from Spectrum English: ${window.location.href}`;
+                window.open(shareUrl, '_blank');
+            }
+        }
+    </script>
+</body>
+</html>
